@@ -1,0 +1,267 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  password     String
+  avatar       String?
+  role         String    @default("STUDENT")
+  bio          String?
+  school       String?
+  grade        Int?
+  city         String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  xp           Int       @default(0)
+  streak       Int       @default(0)
+  lastActiveAt DateTime?
+  isActive     Boolean   @default(true)
+
+  progress        UserProgress[]
+  sessions        Session[]
+  chatHistory     ChatMessage[]
+  attempts        TaskAttempt[]
+  achievements    UserAchievement[]
+  notifications   Notification[]
+  tournamentUsers TournamentUser[]
+  submittedTasks  Task[]            @relation("TaskAuthor")
+
+  @@map("users")
+}
+
+model Subject {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  nameRu      String
+  icon        String
+  description String
+  color       String
+  order       Int     @default(0)
+  isActive    Boolean @default(true)
+
+  topics   Topic[]
+  tasks    Task[]
+  progress UserProgress[]
+
+  @@map("subjects")
+}
+
+model Topic {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  subjectId   String
+  order       Int     @default(0)
+
+  subject Subject @relation(fields: [subjectId], references: [id])
+  tasks   Task[]
+
+  @@map("topics")
+}
+
+model Task {
+  id          String   @id @default(cuid())
+  title       String
+  body        String
+  difficulty  String   @default("MEDIUM")
+  answer      String
+  explanation String
+  points      Int      @default(50)
+  source      String?
+  year        Int?
+  isActive    Boolean  @default(true)
+  isVerified  Boolean  @default(false)
+  viewCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  subjectId   String
+  topicId     String?
+  authorId    String?
+  tags        String   @default("[]")
+
+  subject         Subject          @relation(fields: [subjectId], references: [id])
+  topic           Topic?           @relation(fields: [topicId], references: [id])
+  author          User?            @relation("TaskAuthor", fields: [authorId], references: [id])
+  attempts        TaskAttempt[]
+  hints           Hint[]
+  tournamentTasks TournamentTask[]
+
+  @@map("tasks")
+}
+
+model Hint {
+  id     String @id @default(cuid())
+  text   String
+  order  Int    @default(1)
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id])
+
+  @@map("hints")
+}
+
+model TaskAttempt {
+  id          String   @id @default(cuid())
+  userId      String
+  taskId      String
+  answer      String
+  isCorrect   Boolean
+  xpEarned    Int      @default(0)
+  timeSpentMs Int      @default(0)
+  hintsUsed   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  task Task @relation(fields: [taskId], references: [id])
+
+  @@map("task_attempts")
+}
+
+model UserProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  subjectId   String
+  tasksTotal  Int      @default(0)
+  tasksSolved Int      @default(0)
+  lastStudied DateTime @default(now())
+  streakBest  Int      @default(0)
+
+  user    User    @relation(fields: [userId], references: [id])
+  subject Subject @relation(fields: [subjectId], references: [id])
+
+  @@unique([userId, subjectId])
+  @@map("user_progress")
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  taskId    String?
+  sessionId String?
+  role      String
+  content   String
+  tokens    Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("chat_messages")
+}
+
+model Achievement {
+  id          String @id @default(cuid())
+  slug        String @unique
+  title       String
+  description String
+  icon        String
+  xpReward    Int    @default(100)
+  rarity      String @default("common")
+  condition   String
+
+  users UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String
+  earnedAt      DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id])
+  achievement Achievement @relation(fields: [achievementId], references: [id])
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}
+
+model Tournament {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  status      String   @default("UPCOMING")
+  startAt     DateTime
+  endAt       DateTime
+  maxPlayers  Int      @default(100)
+  subjectId   String?
+  prizeXp     Int      @default(500)
+  createdAt   DateTime @default(now())
+
+  tasks   TournamentTask[]
+  players TournamentUser[]
+
+  @@map("tournaments")
+}
+
+model TournamentTask {
+  id           String @id @default(cuid())
+  tournamentId String
+  taskId       String
+  order        Int    @default(1)
+  points       Int    @default(100)
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id])
+  task       Task       @relation(fields: [taskId], references: [id])
+
+  @@map("tournament_tasks")
+}
+
+model TournamentUser {
+  id           String   @id @default(cuid())
+  tournamentId String
+  userId       String
+  score        Int      @default(0)
+  rank         Int?
+  joinedAt     DateTime @default(now())
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id])
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@unique([tournamentId, userId])
+  @@map("tournament_users")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  isRead    Boolean  @default(false)
+  data      String   @default("{}")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("notifications")
+}
+
+model DailyChallenge {
+  id        String   @id @default(cuid())
+  taskId    String
+  date      String   @unique
+  bonusXp   Int      @default(100)
+  createdAt DateTime @default(now())
+
+  @@map("daily_challenges")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("sessions")
+}
