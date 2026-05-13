@@ -1,0 +1,25 @@
+{
+  "navigation": {
+    "home": "Главная",
+    "practice": "Задачи",
+    "upload": "Своя задача",
+    "tournaments": "Турниры",
+    "leaderboard": "Рейтинг",
+    "profile": "Профиль",
+    "admin": "Управление"
+  },
+  "sidebar": {
+    "navigation": "Навигация",
+    "subjects": "Предметы",
+    "language": "Язык"
+  },
+  "languages": {
+    "ru": "Русский",
+    "en": "English"
+  },
+  "common": {
+    "ai": "ИИ",
+    "new": "NEW",
+    "logout": "Выход"
+  }
+}

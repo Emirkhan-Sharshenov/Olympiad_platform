@@ -1,0 +1,25 @@
+{
+  "navigation": {
+    "home": "Home",
+    "practice": "Practice",
+    "upload": "Upload Task",
+    "tournaments": "Tournaments",
+    "leaderboard": "Leaderboard",
+    "profile": "Profile",
+    "admin": "Administration"
+  },
+  "sidebar": {
+    "navigation": "Navigation",
+    "subjects": "Subjects",
+    "language": "Language"
+  },
+  "languages": {
+    "ru": "Русский",
+    "en": "English"
+  },
+  "common": {
+    "ai": "AI",
+    "new": "NEW",
+    "logout": "Logout"
+  }
+}

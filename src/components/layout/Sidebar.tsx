@@ -1,5 +1,7 @@
 'use client'
 import { usePathname, useRouter } from 'next/navigation'
+import { useTranslations, useLocale } from 'next-intl'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
 
 interface Subject { id: string; slug: string; nameRu: string; icon: string; totalTasks?: number; color?: string }
 interface User    { name: string; xp: number; streak: number; role?: string }
@@ -15,15 +17,17 @@ const COLOR_TAGS: Record<string, { bg: string; text: string }> = {
 export default function Sidebar({ user, subjects }: Props) {
   const pathname = usePathname()
   const router   = useRouter()
+  const t = useTranslations()
+  const locale = useLocale()
   const isAdmin  = user?.role === 'ADMIN' || user?.role === 'TEACHER'
 
   const NAV = [
-    { href: '/home',        label: 'Главная',     icon: '🏠',  highlight: false },
-    { href: '/practice',    label: 'Задачи',      icon: '✏️',  highlight: false },
-    { href: '/upload',      label: 'Своя задача', icon: '🧠',  highlight: true  },
-    { href: '/tournaments', label: 'Турниры',     icon: '⚔️',  highlight: false },
-    { href: '/leaderboard', label: 'Рейтинг',     icon: '🏆',  highlight: false },
-    { href: '/profile',     label: 'Профиль',     icon: '👤',  highlight: false },
+    { href: `/${locale}/home`,        label: t('navigation.home'),        icon: '🏠',  highlight: false },
+    { href: `/${locale}/practice`,    label: t('navigation.practice'),    icon: '✏️',  highlight: false },
+    { href: `/${locale}/upload`,      label: t('navigation.upload'),      icon: '🧠',  highlight: true  },
+    { href: `/${locale}/tournaments`, label: t('navigation.tournaments'), icon: '⚔️',  highlight: false },
+    { href: `/${locale}/leaderboard`, label: t('navigation.leaderboard'), icon: '🏆',  highlight: false },
+    { href: `/${locale}/profile`,     label: t('navigation.profile'),     icon: '👤',  highlight: false },
   ]
 
   return (
@@ -31,14 +35,14 @@ export default function Sidebar({ user, subjects }: Props) {
       {/* Logo */}
       <div style={{ padding: '14px 16px', borderBottom: '0.5px solid var(--c-border)', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
         <span style={{ fontFamily: 'var(--font-head)', fontSize: 14, fontWeight: 700 }}>⟡ OlympIQ</span>
-        <span style={{ background: 'var(--c-accent)', color: '#fff', fontSize: 9, padding: '2px 6px', borderRadius: 999 }}>ИИ</span>
+        <span style={{ background: 'var(--c-accent)', color: '#fff', fontSize: 9, padding: '2px 6px', borderRadius: 999 }}>{t('common.ai')}</span>
       </div>
 
       <div style={{ padding: 8, flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {/* Nav */}
-        <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--c-muted)', padding: '8px 8px 4px', letterSpacing: '0.8px', textTransform: 'uppercase' as const }}>Навигация</div>
-        {[...NAV, ...(isAdmin ? [{ href: '/admin', label: 'Управление', icon: '🔧', highlight: false }] : [])].map(item => {
-          const active = pathname === item.href || (item.href !== '/home' && pathname.startsWith(item.href))
+        <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--c-muted)', padding: '8px 8px 4px', letterSpacing: '0.8px', textTransform: 'uppercase' as const }}>{t('sidebar.navigation')}</div>
+        {[...NAV, ...(isAdmin ? [{ href: `/${locale}/admin`, label: t('navigation.admin'), icon: '🔧', highlight: false }] : [])].map(item => {
+          const active = pathname === item.href || (item.href !== `/${locale}/home` && pathname.startsWith(item.href))
           return (
             <button key={item.href} onClick={() => router.push(item.href)} style={{
               display: 'flex', alignItems: 'center', gap: 9, width: '100%',
@@ -51,18 +55,18 @@ export default function Sidebar({ user, subjects }: Props) {
               <span style={{ fontSize: 15, width: 20, textAlign: 'center' as const }}>{item.icon}</span>
               <span style={{ flex: 1 }}>{item.label}</span>
               {item.highlight && !active && (
-                <span style={{ fontSize: 9, background: 'var(--c-purple)', color: '#fff', padding: '1px 5px', borderRadius: 99 }}>NEW</span>
+                <span style={{ fontSize: 9, background: 'var(--c-purple)', color: '#fff', padding: '1px 5px', borderRadius: 99 }}>{t('common.new')}</span>
               )}
             </button>
           )
         })}
 
         {/* Subjects */}
-        <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--c-muted)', padding: '10px 8px 4px', letterSpacing: '0.8px', textTransform: 'uppercase' as const, marginTop: 4 }}>Предметы</div>
+        <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--c-muted)', padding: '10px 8px 4px', letterSpacing: '0.8px', textTransform: 'uppercase' as const, marginTop: 4 }}>{t('sidebar.subjects')}</div>
         {subjects.map(s => {
           const pal = COLOR_TAGS[s.color || 'teal'] || COLOR_TAGS.teal
           return (
-            <button key={s.id} onClick={() => router.push(`/practice?subject=${s.slug}`)} style={{
+            <button key={s.id} onClick={() => router.push(`${pathname}?subject=${s.slug}`)} style={{
               display: 'flex', alignItems: 'center', gap: 9, width: '100%',
               padding: '7px 10px', border: 'none', borderRadius: 8,
               background: 'none', color: 'var(--c-muted)', fontSize: 13.5,
@@ -76,6 +80,11 @@ export default function Sidebar({ user, subjects }: Props) {
             </button>
           )
         })}
+      </div>
+
+      {/* Language Switcher */}
+      <div style={{ padding: '8px', borderTop: '0.5px solid var(--c-border)', borderBottom: '0.5px solid var(--c-border)', flexShrink: 0 }}>
+        <LanguageSwitcher />
       </div>
 
       {/* User footer */}
